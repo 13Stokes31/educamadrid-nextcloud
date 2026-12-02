@@ -3,10 +3,11 @@
 Registro único de problemas conocidos y mejoras pendientes. Lo ya hecho que falta comprobar a
 mano está en `TESTING.md`.
 
-Origen: auditoría externa del 2026-08-29 (antiguo `CHATGPT.md`). Resueltos en 0.3.0 y después,
-sin más pendientes: comprobación del resultado de `writePassword`, cuentas detectadas por
-índice, validación de datos del servidor, escritura atómica, pruebas unitarias, CI, cancelación
-y reintentos de red en el sondeo, y cierre del cliente Nextcloud antes de configurar.
+La auditoría externa del 2026-08-29 (antiguo `CHATGPT.md`) dio lugar a varias mejoras en 0.3.0 y
+versiones posteriores. Se comprueba el resultado de `writePassword`, se detectan las cuentas por
+índice, se validan los datos del servidor, se escribe la configuración de forma atómica y se
+ejecutan pruebas en CI. El sondeo admite cancelación y reintentos de red, y el cliente Nextcloud
+se cierra antes de configurar la cuenta.
 
 ## Publicación
 
@@ -14,6 +15,21 @@ v0.3.0 publicada el 2026-09-30: repo público, release con binario y paquetes AU
 `educamadrid-nextcloud` y `educamadrid-nextcloud-bin`. Instalación desde AUR comprobada el 2026-10-12.
 
 ## Robustez
+
+### Cancelar durante la configuración
+
+El botón **Cancelar** sigue activo después de recibir las credenciales del navegador. Si se pulsa
+mientras se cierra Nextcloud, el cliente puede quedar cerrado. Si se pulsa una vez iniciada la
+configuración, la interfaz vuelve al inicio mientras el alta sigue en marcha y permite iniciar
+otra. Queda pendiente separar ambas fases y desactivar la cancelación antes de cerrar el cliente.
+
+### Marcador de Dolphin para cuentas existentes
+
+Al repetir el alta de una cuenta que ya sincroniza en otra carpeta, la aplicación conserva la
+ruta de `nextcloud.cfg`, pero crea `~/Cloud - <usuario>` y añade un marcador hacia esa carpeta.
+Además, si leer o escribir los marcadores falla, Nextcloud se queda sin arrancar pese a que la
+cuenta y la contraseña ya se guardaron. Queda pendiente usar la ruta de sincronización configurada
+y mostrar los fallos del marcador como aviso, dejando que Nextcloud arranque.
 
 ### El alta no es transaccional
 - **Qué:** el orden es carpeta, `nextcloud.cfg`, KWallet, marcador de Dolphin y arranque. Si falla
